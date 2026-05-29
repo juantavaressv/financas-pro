@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" id="theme-color-meta" content="#0f0f0f">
+<title>Finanças Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0f0f0f;--surface:#1a1a1a;--surface2:#242424;--surface3:#2e2e2e;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --text:#f0f0f0;--muted:#888;--hint:#555;
+  --green:#4ade80;--green-dim:rgba(74,222,128,0.12);
+  --red:#f87171;--red-dim:rgba(248,113,113,0.12);
+  --amber:#fbbf24;--amber-dim:rgba(251,191,36,0.12);
+  --purple:#a78bfa;--purple-dim:rgba(167,139,250,0.12);
+  --blue:#60a5fa;--blue-dim:rgba(96,165,250,0.12);
+  --radius:16px;--radius-sm:10px;--radius-xs:7px;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+.light{
+  --bg:#f5f5f0;--surface:#ffffff;--surface2:#eeeeea;--surface3:#e4e4e0;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.14);
+  --text:#111;--muted:#666;--hint:#aaa;
+  --green:#16a34a;--green-dim:rgba(22,163,74,0.1);
+  --red:#dc2626;--red-dim:rgba(220,38,38,0.1);
+  --amber:#b45309;--amber-dim:rgba(180,83,9,0.1);
+  --purple:#7c3aed;--purple-dim:rgba(124,58,237,0.1);
+  --blue:#2563eb;--blue-dim:rgba(37,99,235,0.1);
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden;transition:background .2s,color .2s;}
+
+/* ── PIN LOCK ── */
+#pin-screen{
+  position:fixed;inset:0;background:var(--bg);z-index:9999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+  padding:40px 32px;
+}
+.pin-logo{font-size:48px;margin-bottom:8px;}
+.pin-title{font-size:20px;font-weight:600;color:var(--text);}
+.pin-sub{font-size:14px;color:var(--muted);text-align:center;}
+.pin-dots{display:flex;gap:14px;margin:8px 0;}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);transition:.15s;}
+.pin-dot.filled{background:var(--green);border-color:var(--green);}
+.pin-dot.error{background:var(--red);border-color:var(--red);}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:260px;}
+.pin-btn{
+  height:64px;border-radius:50%;background:var(--surface2);border:none;
+  color:var(--text);font-family:var(--font);font-size:22px;font-weight:500;
+  cursor:pointer;transition:background .1s;
+}
+.pin-btn:active{background:var(--surface3);}
+.pin-btn.del{font-size:18px;color:var(--muted);}
+.pin-btn.empty{background:none;cursor:default;}
+.pin-setup-info{font-size:13px;color:var(--muted);text-align:center;max-width:240px;}
+
+/* ── APP ── */
+#app{display:flex;flex-direction:column;height:100dvh;max-width:430px;margin:0 auto;overflow:hidden;}
+
+/* ── HEADER ── */
+.header{padding:calc(var(--safe-top) + 14px) 20px 14px;background:var(--bg);flex-shrink:0;border-bottom:1px solid var(--border);}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.month-nav{display:flex;align-items:center;gap:10px;}
+.nav-btn{width:32px;height:32px;background:var(--surface2);border:none;border-radius:50%;color:var(--text);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.nav-btn:active{background:var(--surface3);}
+.month-title{font-size:16px;font-weight:600;min-width:130px;text-align:center;}
+.hdr-actions{display:flex;gap:8px;}
+.icon-btn{width:32px;height:32px;background:var(--surface2);border:none;border-radius:50%;color:var(--text);font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.icon-btn:active{background:var(--surface3);}
+.income-block{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:var(--radius-sm);padding:11px 13px;}
+.income-icon{width:30px;height:30px;background:var(--green-dim);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.income-label{font-size:11px;color:var(--muted);margin-bottom:1px;}
+.income-prefix{font-size:12px;color:var(--muted);}
+.income-input{width:100%;background:none;border:none;outline:none;color:var(--text);font-family:var(--mono);font-size:17px;font-weight:500;padding:0;}
+.income-input::placeholder{color:var(--hint);}
+
+/* ── CARDS ── */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px 20px;flex-shrink:0;}
+.card{background:var(--surface);border-radius:var(--radius);padding:12px 14px;border:1px solid var(--border);}
+.card-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px;}
+.card-value{font-family:var(--mono);font-size:16px;font-weight:500;}
+.card-value.green{color:var(--green);}
+.card-value.red{color:var(--red);}
+.card-value.purple{color:var(--purple);}
+.card-value.amber{color:var(--amber);}
+.card.balance{grid-column:span 2;display:flex;align-items:center;justify-content:space-between;}
+.card.balance .card-value{font-size:20px;}
+.savings-badge{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500;background:var(--green-dim);color:var(--green);}
+.savings-badge.warn{background:var(--amber-dim);color:var(--amber);}
+.savings-badge.danger{background:var(--red-dim);color:var(--red);}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{display:flex;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0;padding-bottom:var(--safe-bot);}
+.nav-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px 11px;border:none;background:none;color:var(--muted);font-family:var(--font);font-size:10px;font-weight:500;cursor:pointer;transition:color .15s;}
+.nav-tab .tab-icon{font-size:19px;}
+.nav-tab.active{color:var(--green);}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:0 20px 20px;}
+.content::-webkit-scrollbar{display:none;}
+.screen{display:none;padding-top:4px;}
+.screen.active{display:block;}
+
+/* ── SECTION ── */
+.section{margin-top:14px;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.section-title{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.cat-icon{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.section-right{display:flex;align-items:center;gap:8px;}
+.section-total{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--muted);}
+
+/* ── GOAL BAR ── */
+.goal-bar-wrap{margin-bottom:8px;}
+.goal-bar-info{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px;}
+.goal-track{height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;}
+.goal-fill{height:100%;border-radius:3px;transition:width .4s ease;}
+
+/* ── ITEM ── */
+.item-list{display:flex;flex-direction:column;gap:5px;}
+.item{display:flex;align-items:center;background:var(--surface);border-radius:var(--radius-sm);padding:11px 12px;border:1px solid var(--border);gap:8px;animation:slideIn .18s ease;position:relative;overflow:hidden;transition:transform .2s,opacity .2s;}
+.item.swiping{transition:none;}
+@keyframes slideIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+.item-emoji{font-size:16px;flex-shrink:0;}
+.item-info{flex:1;min-width:0;}
+.item-name{font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.item-meta{font-size:11px;color:var(--hint);margin-top:1px;}
+.item-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.item-val{font-family:var(--mono);font-size:13px;font-weight:500;}
+.item-actions{display:flex;gap:4px;}
+.act-btn{width:26px;height:26px;border-radius:50%;background:none;border:none;font-size:13px;color:var(--hint);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.act-btn:active{background:var(--surface3);}
+.recur-badge{font-size:9px;background:var(--blue-dim);color:var(--blue);padding:2px 5px;border-radius:4px;font-weight:600;}
+.empty{text-align:center;color:var(--hint);font-size:13px;padding:14px 0 6px;}
+
+/* ── ADD FORM ── */
+.add-form{margin-top:8px;}
+.add-row1{display:flex;gap:6px;margin-bottom:6px;}
+.add-row2{display:flex;gap:6px;}
+.add-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;-webkit-appearance:none;min-width:0;}
+.add-input:focus{border-color:var(--border2);}
+.add-input::placeholder{color:var(--hint);}
+.add-input.val{width:88px;flex:none;font-family:var(--mono);}
+.add-select{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 8px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;-webkit-appearance:none;cursor:pointer;}
+.add-btn-round{width:40px;height:40px;border-radius:50%;background:var(--green);border:none;color:#000;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.add-btn-round:active{filter:brightness(.85);}
+.recur-toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;padding:4px 0;}
+.recur-toggle input{accent-color:var(--green);}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .15s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal{background:var(--surface);border-radius:var(--radius) var(--radius) 0 0;width:100%;max-width:430px;padding:20px 20px calc(20px + var(--safe-bot));animation:slideUp .2s ease;}
+@keyframes slideUp{from{transform:translateY(60px);opacity:0;}to{transform:none;opacity:1;}}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;}
+.modal-close{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;}
+.modal-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;color:var(--text);font-family:var(--font);font-size:15px;outline:none;margin-bottom:10px;}
+.modal-input::placeholder{color:var(--hint);}
+.modal-btn{width:100%;padding:13px;border-radius:var(--radius-sm);border:none;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;}
+.modal-btn.primary{background:var(--green);color:#000;}
+.modal-btn.primary:active{filter:brightness(.88);}
+.modal-btn.danger{background:var(--red-dim);color:var(--red);margin-top:8px;}
+
+/* ── CHART SCREEN ── */
+.chart-tabs{display:flex;gap:6px;padding:12px 0 4px;}
+.chart-tab{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:none;color:var(--muted);font-family:var(--font);font-size:12px;cursor:pointer;font-weight:500;}
+.chart-tab.active{background:var(--green);color:#000;border-color:var(--green);}
+.donut-container{position:relative;width:180px;height:180px;margin:0 auto;}
+.donut-svg{width:180px;height:180px;}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.donut-label{font-size:10px;color:var(--muted);}
+.donut-val{font-family:var(--mono);font-size:18px;font-weight:500;}
+.legend-grid{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+.legend-row{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border-radius:var(--radius-sm);padding:11px 13px;}
+.legend-left{display:flex;align-items:center;gap:9px;}
+.legend-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0;}
+.legend-name{font-size:13px;}
+.legend-pct{font-size:11px;color:var(--muted);}
+.legend-amount{font-family:var(--mono);font-size:13px;font-weight:500;}
+.bar-section{margin-top:14px;}
+.bar-label{font-size:12px;color:var(--muted);margin-bottom:4px;display:flex;justify-content:space-between;}
+.bar-track{height:7px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-bottom:10px;}
+.bar-fill{height:100%;border-radius:4px;transition:width .5s ease;}
+.trend-chart{margin-top:6px;}
+.trend-svg{width:100%;overflow:visible;}
+.proj-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-top:10px;}
+.proj-title{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+.proj-row{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;}
+.proj-row span:last-child{font-family:var(--mono);font-weight:500;}
+
+/* ── GOALS SCREEN ── */
+.goal-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px;margin-top:8px;}
+.goal-item-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.goal-item-title{font-size:14px;font-weight:500;display:flex;align-items:center;gap:7px;}
+.goal-item-vals{font-size:12px;color:var(--muted);}
+.goal-pct-badge{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600;}
+
+/* ── HISTORY SCREEN ── */
+.search-wrap{position:relative;margin-top:12px;margin-bottom:4px;}
+.search-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px 10px 34px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;}
+.search-input::placeholder{color:var(--hint);}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--hint);}
+.filter-row{display:flex;gap:6px;padding:8px 0;overflow-x:auto;}
+.filter-row::-webkit-scrollbar{display:none;}
+.filter-chip{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:none;color:var(--muted);font-family:var(--font);font-size:11px;cursor:pointer;white-space:nowrap;}
+.filter-chip.active{background:var(--surface3);color:var(--text);border-color:var(--border2);}
+.hist-month{margin-top:14px;}
+.hist-month-header{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;}
+.hist-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:8px;}
+.hist-item:last-child{border-bottom:none;}
+.hist-item-left{display:flex;align-items:center;gap:9px;}
+.hist-emoji{font-size:18px;}
+.hist-name{font-size:14px;}
+.hist-cat{font-size:11px;color:var(--muted);margin-top:1px;}
+.hist-val{font-family:var(--mono);font-size:13px;font-weight:500;white-space:nowrap;}
+.hist-val.out{color:var(--red);}
+.hist-val.inv{color:var(--purple);}
+.hist-val.inc{color:var(--green);}
+.no-history{text-align:center;color:var(--hint);font-size:14px;padding:40px 0;}
+
+/* ── SETTINGS ── */
+.settings-section{margin-top:16px;}
+.settings-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;padding-left:2px;}
+.setting-row{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border-radius:var(--radius-sm);padding:14px;margin-bottom:6px;border:1px solid var(--border);}
+.setting-left{display:flex;align-items:center;gap:10px;}
+.setting-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.setting-title{font-size:14px;font-weight:500;}
+.setting-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+.toggle{width:44px;height:24px;background:var(--surface3);border-radius:12px;position:relative;cursor:pointer;transition:background .2s;border:none;flex-shrink:0;}
+.toggle.on{background:var(--green);}
+.toggle::after{content:'';width:18px;height:18px;background:#fff;border-radius:50%;position:absolute;top:3px;left:3px;transition:transform .2s;}
+.toggle.on::after{transform:translateX(20px);}
+.setting-btn{padding:7px 14px;border-radius:var(--radius-xs);background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:13px;cursor:pointer;}
+.setting-btn:active{background:var(--surface3);}
+.danger-btn{background:var(--red-dim);color:var(--red);border-color:transparent;}
+
+/* ── CATEGORY MANAGER ── */
+.catmgr-tabs{display:flex;gap:6px;padding:10px 0 6px;overflow-x:auto;}
+.catmgr-tabs::-webkit-scrollbar{display:none;}
+.catmgr-tab{padding:5px 13px;border-radius:20px;border:1px solid var(--border);background:none;color:var(--muted);font-family:var(--font);font-size:12px;cursor:pointer;white-space:nowrap;font-weight:500;}
+.catmgr-tab.active{background:var(--green);color:#000;border-color:var(--green);}
+.catmgr-list{display:flex;flex-direction:column;gap:5px;margin-top:6px;}
+.catmgr-item{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;}
+.catmgr-emoji{font-size:16px;flex-shrink:0;}
+.catmgr-name{flex:1;font-size:13px;}
+.catmgr-del{width:28px;height:28px;border-radius:50%;background:none;border:none;font-size:14px;color:var(--hint);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.catmgr-del:active{background:var(--red-dim);color:var(--red);}
+.catmgr-add{display:flex;gap:6px;margin-top:8px;}
+.catmgr-add-emoji{width:44px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 6px;color:var(--text);font-family:var(--font);font-size:18px;text-align:center;outline:none;}
+.catmgr-add-name{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 11px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;}
+.catmgr-add-name::placeholder{color:var(--hint);}
+.catmgr-add-btn{width:40px;height:40px;border-radius:50%;background:var(--green);border:none;color:#000;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.catmgr-add-btn:active{filter:brightness(.85);}
+</style>
+</head>
+<body>
+
+<!-- PIN SCREEN -->
+<div id="pin-screen" style="display:none;">
+  <div class="pin-logo">💳</div>
+  <div class="pin-title" id="pin-title">Finanças Pro</div>
+  <div class="pin-sub" id="pin-sub">Digite seu PIN</div>
+  <div class="pin-dots" id="pin-dots">
+    <div class="pin-dot" id="d0"></div>
+    <div class="pin-dot" id="d1"></div>
+    <div class="pin-dot" id="d2"></div>
+    <div class="pin-dot" id="d3"></div>
+  </div>
+  <div class="pin-pad">
+    <button class="pin-btn" onclick="pinKey('1')">1</button>
+    <button class="pin-btn" onclick="pinKey('2')">2</button>
+    <button class="pin-btn" onclick="pinKey('3')">3</button>
+    <button class="pin-btn" onclick="pinKey('4')">4</button>
+    <button class="pin-btn" onclick="pinKey('5')">5</button>
+    <button class="pin-btn" onclick="pinKey('6')">6</button>
+    <button class="pin-btn" onclick="pinKey('7')">7</button>
+    <button class="pin-btn" onclick="pinKey('8')">8</button>
+    <button class="pin-btn" onclick="pinKey('9')">9</button>
+    <button class="pin-btn empty"></button>
+    <button class="pin-btn" onclick="pinKey('0')">0</button>
+    <button class="pin-btn del" onclick="pinDel()">⌫</button>
+  </div>
+  <div class="pin-setup-info" id="pin-setup-info"></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div class="month-nav">
+        <button class="nav-btn" id="prev-btn">‹</button>
+        <span class="month-title" id="month-label"></span>
+        <button class="nav-btn" id="next-btn">›</button>
+      </div>
+      <div class="hdr-actions">
+        <button class="icon-btn" id="theme-btn" title="Tema" onclick="toggleTheme()">☀️</button>
+        <button class="icon-btn" title="Configurações" onclick="showScreen('config')">⚙️</button>
+      </div>
+    </div>
+    <div class="income-block">
+      <div class="income-icon">💰</div>
+      <div style="flex:1;">
+        <div class="income-label">Renda mensal principal</div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <span class="income-prefix">R$</span>
+          <input class="income-input" type="number" id="income-input" placeholder="0,00" inputmode="decimal" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="cards">
+    <div class="card">
+      <div class="card-label">💸 Gastos</div>
+      <div class="card-value red" id="s-expenses">R$ 0</div>
+    </div>
+    <div class="card">
+      <div class="card-label">📈 Investido</div>
+      <div class="card-value purple" id="s-invest">R$ 0</div>
+    </div>
+    <div class="card balance">
+      <div>
+        <div class="card-label">Saldo livre</div>
+        <div class="card-value" id="s-balance">R$ 0</div>
+      </div>
+      <div id="savings-badge" class="savings-badge">0% poupado</div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- LANÇAMENTOS -->
+    <div class="screen active" id="screen-lancamentos">
+      <!-- each section rendered by JS -->
+      <div id="sections-container"></div>
+    </div>
+
+    <!-- GRÁFICO -->
+    <div class="screen" id="screen-grafico">
+      <div class="chart-tabs">
+        <button class="chart-tab active" onclick="setChartTab('donut',this)">Distribuição</button>
+        <button class="chart-tab" onclick="setChartTab('trend',this)">Evolução</button>
+        <button class="chart-tab" onclick="setChartTab('proj',this)">Projeção</button>
+      </div>
+      <div id="chart-donut"></div>
+      <div id="chart-trend" style="display:none;"></div>
+      <div id="chart-proj" style="display:none;"></div>
+    </div>
+
+    <!-- METAS -->
+    <div class="screen" id="screen-metas">
+      <div style="padding-top:8px;">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">Defina limites mensais por categoria para controlar seus gastos.</div>
+        <div id="goals-list"></div>
+        <div style="margin-top:18px;">
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;">Metas personalizadas</div>
+          <div id="goals-custom-list"></div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <input id="goal-custom-name" class="add-input" type="text" placeholder="Nome da meta..." style="flex:1;" />
+            <input id="goal-custom-val" class="add-input val" type="number" placeholder="R$" inputmode="decimal" style="width:90px;" />
+            <button class="add-btn-round" onclick="addCustomGoal()">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div class="screen" id="screen-historico">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" type="text" id="search-input" placeholder="Buscar lançamento..." oninput="renderHistory()" />
+      </div>
+      <div class="filter-row" id="filter-row">
+        <button class="filter-chip active" onclick="setFilter('all',this)">Todos</button>
+        <button class="filter-chip" onclick="setFilter('fixed',this)">Fixos</button>
+        <button class="filter-chip" onclick="setFilter('var',this)">Variáveis</button>
+        <button class="filter-chip" onclick="setFilter('inv',this)">Investimentos</button>
+        <button class="filter-chip" onclick="setFilter('extra',this)">Receitas</button>
+      </div>
+      <div id="hist-content"></div>
+    </div>
+
+    <!-- CONFIG -->
+    <div class="screen" id="screen-config">
+
+      <div class="settings-section">
+        <div class="settings-label">Segurança</div>
+        <div class="setting-row">
+          <div class="setting-left">
+            <div class="setting-icon" style="background:var(--blue-dim);">🔐</div>
+            <div>
+              <div class="setting-title">Bloqueio por PIN</div>
+              <div class="setting-sub">Proteger acesso ao app</div>
+            </div>
+          </div>
+          <button class="toggle" id="pin-toggle" onclick="togglePin()"></button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-label">Aparência</div>
+        <div class="setting-row">
+          <div class="setting-left">
+            <div class="setting-icon" style="background:var(--amber-dim);">🌗</div>
+            <div>
+              <div class="setting-title">Tema claro</div>
+              <div class="setting-sub">Alternar modo claro/escuro</div>
+            </div>
+          </div>
+          <button class="toggle" id="theme-toggle" onclick="toggleTheme()"></button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-label">Dados</div>
+        <div class="setting-row">
+          <div class="setting-left">
+            <div class="setting-icon" style="background:var(--green-dim);">📤</div>
+            <div>
+              <div class="setting-title">Exportar dados</div>
+              <div class="setting-sub">Backup em JSON</div>
+            </div>
+          </div>
+          <button class="setting-btn" onclick="exportData()">Exportar</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-left">
+            <div class="setting-icon" style="background:var(--purple-dim);">📥</div>
+            <div>
+              <div class="setting-title">Importar dados</div>
+              <div class="setting-sub">Restaurar backup</div>
+            </div>
+          </div>
+          <button class="setting-btn" onclick="document.getElementById('import-file').click()">Importar</button>
+          <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importData(event)" />
+        </div>
+        <div class="setting-row">
+          <div class="setting-left">
+            <div class="setting-icon" style="background:var(--amber-dim);">📊</div>
+            <div>
+              <div class="setting-title">Exportar CSV</div>
+              <div class="setting-sub">Planilha do mês atual</div>
+            </div>
+          </div>
+          <button class="setting-btn" onclick="exportCSV()">CSV</button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-left">
+            <div class="setting-icon" style="background:var(--red-dim);">🗑️</div>
+            <div>
+              <div class="setting-title">Limpar tudo</div>
+              <div class="setting-sub">Apagar todos os dados</div>
+            </div>
+          </div>
+          <button class="setting-btn danger-btn" onclick="clearAll()">Limpar</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-label">Categorias</div>
+        <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:0;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div class="setting-icon" style="background:var(--purple-dim);">🏷️</div>
+            <div>
+              <div class="setting-title">Gerenciar opções</div>
+              <div class="setting-sub">Adicionar ou remover subcategorias</div>
+            </div>
+          </div>
+          <div class="catmgr-tabs" id="catmgr-tabs">
+            <button class="catmgr-tab active" onclick="selectCatTab('fixed',this)">🔒 Fixos</button>
+            <button class="catmgr-tab" onclick="selectCatTab('var',this)">🔥 Variáveis</button>
+            <button class="catmgr-tab" onclick="selectCatTab('inv',this)">📈 Invest.</button>
+            <button class="catmgr-tab" onclick="selectCatTab('extra',this)">💸 Receitas</button>
+          </div>
+          <div class="catmgr-list" id="catmgr-list"></div>
+          <div class="catmgr-add" id="catmgr-add-row">
+            <input class="catmgr-add-emoji" type="text" id="catmgr-emoji" placeholder="😀" maxlength="2" />
+            <input class="catmgr-add-name" type="text" id="catmgr-name" placeholder="Nome da opção..." />
+            <button class="catmgr-add-btn" onclick="addSubcat()">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-label">Metas</div>
+        <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:0;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div class="setting-icon" style="background:var(--amber-dim);">🎯</div>
+            <div>
+              <div class="setting-title">Gerenciar metas</div>
+              <div class="setting-sub">Limites mensais por categoria</div>
+            </div>
+          </div>
+          <div class="catmgr-tabs">
+            <button class="catmgr-tab active" id="gmgr-tab-fixed" onclick="selectGoalTab('fixed',this)">🔒 Fixos</button>
+            <button class="catmgr-tab" id="gmgr-tab-var" onclick="selectGoalTab('var',this)">🔥 Variáveis</button>
+            <button class="catmgr-tab" id="gmgr-tab-inv" onclick="selectGoalTab('inv',this)">📈 Invest.</button>
+            <button class="catmgr-tab" id="gmgr-tab-extra" onclick="selectGoalTab('extra',this)">💸 Receitas</button>
+            <button class="catmgr-tab" id="gmgr-tab-custom" onclick="selectGoalTab('custom',this)">✨ Extras</button>
+          </div>
+          <div id="gmgr-list"></div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-label">Sobre</div>
+        <div class="setting-row">
+          <div class="setting-left">
+            <div class="setting-icon" style="background:var(--surface2);">💳</div>
+            <div>
+              <div class="setting-title">Finanças Pro</div>
+              <div class="setting-sub">Versão 2.0 · Dados locais</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-tab active" id="tab-lancamentos" onclick="showScreen('lancamentos')">
+      <span class="tab-icon">📋</span><span>Lançamentos</span>
+    </button>
+    <button class="nav-tab" id="tab-grafico" onclick="showScreen('grafico')">
+      <span class="tab-icon">📊</span><span>Gráfico</span>
+    </button>
+    <button class="nav-tab" id="tab-metas" onclick="showScreen('metas')">
+      <span class="tab-icon">🎯</span><span>Metas</span>
+    </button>
+    <button class="nav-tab" id="tab-historico" onclick="showScreen('historico')">
+      <span class="tab-icon">🗂️</span><span>Histórico</span>
+    </button>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div id="edit-modal" style="display:none;">
+  <div class="modal-overlay" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-title">Editar lançamento <button class="modal-close" onclick="closeModal()">×</button></div>
+      <input class="modal-input" type="text" id="edit-name" placeholder="Nome" />
+      <input class="modal-input" type="number" id="edit-val" placeholder="Valor" inputmode="decimal" />
+      <select class="modal-input" id="edit-emoji" style="cursor:pointer;"></select>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:12px;cursor:pointer;">
+        <input type="checkbox" id="edit-recur" style="accent-color:var(--green);width:16px;height:16px;" />
+        Repetir todo mês (recorrente)
+      </label>
+      <button class="modal-btn primary" onclick="saveEdit()">Salvar</button>
+      <button class="modal-btn danger" onclick="deleteEdit()">Excluir lançamento</button>
+    </div>
+  </div>
+</div>
+
+<!-- GOAL MODAL -->
+<div id="goal-modal" style="display:none;">
+  <div class="modal-overlay" onclick="closeGoalModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-title" id="goal-modal-title">Meta de categoria <button class="modal-close" onclick="closeGoalModal()">×</button></div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">Limite máximo de gasto para esta categoria por mês.</div>
+      <input class="modal-input" type="number" id="goal-val" placeholder="R$ 0,00" inputmode="decimal" />
+      <button class="modal-btn primary" onclick="saveGoal()">Salvar meta</button>
+      <button class="modal-btn danger" id="goal-delete-btn" onclick="deleteGoal()" style="display:none;">Apagar meta</button>
+    </div>
+  </div>
+</div>
+
+<!-- APORTE MODAL -->
+<div id="aporte-modal" style="display:none;">
+  <div class="modal-overlay" onclick="closeAporteModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-title" id="aporte-modal-title">Lançar aporte <button class="modal-close" onclick="closeAporteModal()">×</button></div>
+      <div id="aporte-progress-info" style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;">
+          <span id="aporte-saved-label">Guardado: R$ 0</span>
+          <span id="aporte-pct-label">0%</span>
+        </div>
+        <div class="goal-track"><div class="goal-fill" id="aporte-bar" style="width:0%;background:var(--green);"></div></div>
+        <div style="font-size:11px;color:var(--hint);margin-top:6px;" id="aporte-remaining-label">Faltam R$ 0</div>
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">Quanto você guardou agora?</div>
+      <input class="modal-input" type="number" id="aporte-val" placeholder="R$ 0,00" inputmode="decimal" />
+      <div style="font-size:12px;color:var(--hint);margin-bottom:14px;" id="aporte-history-label"></div>
+      <button class="modal-btn primary" onclick="saveAporte()">+ Adicionar aporte</button>
+      <button class="modal-btn danger" id="aporte-undo-btn" onclick="undoLastAporte()" style="display:none;margin-top:8px;">↩ Desfazer último aporte</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONSTANTS ──
+const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+const CAT_DEFS = {
+  fixed: {
+    label:'Custos Fixos', icon:'🔒', color:'var(--red)',
+    subcats:[
+      {e:'🏠',n:'Aluguel'},{e:'💡',n:'Energia'},{e:'💧',n:'Água'},{e:'📱',n:'Celular'},
+      {e:'🌐',n:'Internet'},{e:'🏥',n:'Plano de saúde'},{e:'🏦',n:'Financiamento'},{e:'🎓',n:'Escola'},
+      {e:'🔒',n:'Outro fixo'}
+    ]
+  },
+  var: {
+    label:'Variáveis', icon:'🔥', color:'var(--amber)',
+    subcats:[
+      {e:'🛒',n:'Mercado'},{e:'🍔',n:'Alimentação fora'},{e:'⛽',n:'Combustível'},
+      {e:'🚗',n:'Transporte'},{e:'👕',n:'Vestuário'},{e:'💊',n:'Farmácia'},{e:'🎬',n:'Lazer'},
+      {e:'🐾',n:'Pet'},{e:'🎁',n:'Presente'},{e:'🔥',n:'Outro variável'}
+    ]
+  },
+  inv: {
+    label:'Investimentos', icon:'📈', color:'var(--purple)',
+    subcats:[
+      {e:'📈',n:'Ações'},{e:'🏛️',n:'Tesouro Direto'},{e:'💰',n:'Renda fixa'},
+      {e:'🏠',n:'Imóvel'},{e:'₿',n:'Cripto'},{e:'💼',n:'Fundo'},{e:'🐷',n:'Poupança'},
+      {e:'📈',n:'Outro invest.'}
+    ]
+  },
+  extra: {
+    label:'Receitas Extras', icon:'💸', color:'var(--green)',
+    subcats:[
+      {e:'💻',n:'Freelance'},{e:'🏠',n:'Aluguel recebido'},{e:'🎁',n:'Presente recebido'},
+      {e:'💼',n:'Bônus'},{e:'📦',n:'Venda'},{e:'💸',n:'Outra receita'}
+    ]
+  }
+};
+
+// ── STATE ──
+let curY=new Date().getFullYear(), curM=new Date().getMonth();
+let histFilter='all';
+let editState=null;
+let goalState=null;
+let activeChartTab='donut';
+let pinBuffer='';
+let pinMode='verify'; // verify | setup1 | setup2
+let pinTemp='';
+
+// ── STORAGE ──
+function sk(y,m){return `fin2_${y}_${m}`;}
+function getData(y,m){
+  try{const r=localStorage.getItem(sk(y,m));if(r)return JSON.parse(r);}catch(e){}
+  return{income:0,fixed:[],var:[],inv:[],extra:[]};
+}
+function saveData(y,m,d){try{localStorage.setItem(sk(y,m),JSON.stringify(d));}catch(e){}}
+function getSetting(k,def){try{const v=localStorage.getItem('fin2_cfg_'+k);return v===null?def:JSON.parse(v);}catch(e){return def;}}
+function setSetting(k,v){try{localStorage.setItem('fin2_cfg_'+k,JSON.stringify(v));}catch(e){}}
+function getGoals(){try{const r=localStorage.getItem('fin2_goals');return r?JSON.parse(r):{};} catch(e){return {};}}
+function saveGoals(g){try{localStorage.setItem('fin2_goals',JSON.stringify(g));}catch(e){}}
+
+// ── SUBCATEGORY PERSISTENCE ──
+function getSubcats(type){
+  try{const r=localStorage.getItem('fin2_subcats_'+type);if(r)return JSON.parse(r);}catch(e){}
+  return CAT_DEFS[type].subcats.map(s=>({e:s.e,n:s.n}));
+}
+function saveSubcats(type,arr){
+  try{localStorage.setItem('fin2_subcats_'+type,JSON.stringify(arr));}catch(e){}
+  CAT_DEFS[type].subcats=arr.map(s=>({e:s.e,n:s.n}));
+}
+function loadAllSubcats(){
+  Object.keys(CAT_DEFS).forEach(type=>{
+    CAT_DEFS[type].subcats=getSubcats(type);
+  });
+}
+function curData(){return getData(curY,curM);}
+function fmt(n){return'R$ '+Math.abs(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function sum(arr){return arr.reduce((s,i)=>s+i.value,0);}
+
+// ── PIN ──
+function initPin(){
+  const hasPIN=getSetting('pin',null);
+  const pinEnabled=getSetting('pinEnabled',false);
+  if(!pinEnabled||!hasPIN){showApp();return;}
+  document.getElementById('pin-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  pinMode='verify';
+  pinBuffer='';
+  updatePinUI();
+}
+function showApp(){
+  document.getElementById('pin-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+}
+function pinKey(k){
+  if(pinBuffer.length>=4)return;
+  pinBuffer+=k;
+  updatePinUI();
+  if(pinBuffer.length===4)setTimeout(checkPin,120);
+}
+function pinDel(){pinBuffer=pinBuffer.slice(0,-1);updatePinUI();}
+function updatePinUI(){
+  for(let i=0;i<4;i++){
+    const d=document.getElementById('d'+i);
+    d.classList.toggle('filled',i<pinBuffer.length);
+    d.classList.remove('error');
+  }
+}
+function checkPin(){
+  if(pinMode==='verify'){
+    const stored=getSetting('pin',null);
+    if(pinBuffer===stored){showApp();}
+    else{pinError();pinBuffer='';}
+  } else if(pinMode==='setup1'){
+    pinTemp=pinBuffer; pinBuffer='';
+    document.getElementById('pin-sub').textContent='Confirme o novo PIN';
+    document.getElementById('pin-setup-info').textContent='';
+    pinMode='setup2'; updatePinUI();
+  } else if(pinMode==='setup2'){
+    if(pinBuffer===pinTemp){
+      setSetting('pin',pinBuffer);setSetting('pinEnabled',true);
+      closeModal();updatePinToggle();
+      showToast('PIN ativado com sucesso ✓');
+      document.getElementById('pin-screen').style.display='none';
+      document.getElementById('app').style.display='flex';
+    } else {
+      pinError();
+      setTimeout(()=>{pinBuffer='';document.getElementById('pin-sub').textContent='PINs diferentes. Tente de novo.';pinMode='setup1';updatePinUI();},800);
+    }
+  }
+}
+function pinError(){for(let i=0;i<4;i++)document.getElementById('d'+i).classList.add('error');}
+function togglePin(){
+  const enabled=getSetting('pinEnabled',false);
+  if(enabled){
+    setSetting('pinEnabled',false);setSetting('pin',null);
+    updatePinToggle();showToast('PIN desativado');
+  } else {
+    // show pin setup
+    document.getElementById('pin-screen').style.display='flex';
+    document.getElementById('app').style.display='none';
+    document.getElementById('pin-title').textContent='Criar PIN';
+    document.getElementById('pin-sub').textContent='Escolha um PIN de 4 dígitos';
+    document.getElementById('pin-setup-info').textContent='Você precisará digitar este PIN ao abrir o app.';
+    pinMode='setup1'; pinBuffer=''; pinTemp=''; updatePinUI();
+  }
+}
+function updatePinToggle(){
+  const enabled=getSetting('pinEnabled',false);
+  const t=document.getElementById('pin-toggle');
+  if(t)t.classList.toggle('on',enabled);
+}
+
+// ── THEME ──
+function toggleTheme(){
+  const isLight=document.body.classList.toggle('light');
+  setSetting('theme',isLight?'light':'dark');
+  document.getElementById('theme-color-meta').content=isLight?'#f5f5f0':'#0f0f0f';
+  document.getElementById('theme-btn').textContent=isLight?'🌙':'☀️';
+  const tt=document.getElementById('theme-toggle');
+  if(tt)tt.classList.toggle('on',isLight);
+}
+function applyTheme(){
+  const t=getSetting('theme','dark');
+  if(t==='light'){
+    document.body.classList.add('light');
+    document.getElementById('theme-color-meta').content='#f5f5f0';
+    document.getElementById('theme-btn').textContent='🌙';
+  }
+  const tt=document.getElementById('theme-toggle');
+  if(tt)tt.classList.toggle('on',t==='light');
+}
+
+// ── TOAST ──
+function showToast(msg){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';
+    t.style.cssText='position:fixed;bottom:calc(80px + var(--safe-bot));left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:500;transition:opacity .3s;white-space:nowrap;';
+    document.body.appendChild(t);}
+  t.textContent=msg;t.style.opacity='1';
+  clearTimeout(t._tm);t._tm=setTimeout(()=>t.style.opacity='0',2200);
+}
+
+// ── RECURRENCE ──
+function applyRecurrence(){
+  const d=curData();
+  ['fixed','var','inv','extra'].forEach(type=>{
+    const prev=getData(curM===0?curY-1:curY, curM===0?11:curM-1);
+    prev[type].filter(i=>i.recur).forEach(ri=>{
+      if(!d[type].find(i=>i.name===ri.name&&i.recur)){
+        d[type].push({...ri});
+      }
+    });
+  });
+  saveData(curY,curM,d);
+}
+
+// ── SECTIONS RENDER ──
+function buildEmojiOptions(type){
+  return CAT_DEFS[type].subcats.map(s=>`<option value="${s.e}">${s.e} ${s.n}</option>`).join('');
+}
+function renderSections(){
+  const html=Object.entries(CAT_DEFS).map(([type,def])=>{
+    return `<div class="section" id="sec-${type}">
+      <div class="section-header">
+        <div class="section-title">
+          <div class="cat-icon" style="background:${goalBarBg(type)};color:${def.color};">${def.icon}</div>
+          ${def.label}
+        </div>
+        <div class="section-right">
+          <span class="section-total" id="tot-${type}">R$ 0</span>
+        </div>
+      </div>
+      <div id="goalbar-${type}"></div>
+      <div class="item-list" id="list-${type}"></div>
+      <div class="add-form">
+        <div class="add-row1">
+          <select class="add-select" id="emoji-${type}">${buildEmojiOptions(type)}</select>
+          <input class="add-input" type="text" id="name-${type}" placeholder="Descrição..." />
+        </div>
+        <div class="add-row2">
+          <input class="add-input val" type="number" id="val-${type}" placeholder="R$" inputmode="decimal" />
+          <label class="recur-toggle"><input type="checkbox" id="recur-${type}" /> Recorrente</label>
+          <button class="add-btn-round" onclick="addItem('${type}')">+</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('sections-container').innerHTML=html;
+  // bind enter keys
+  Object.keys(CAT_DEFS).forEach(type=>{
+    document.getElementById('name-'+type).addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('val-'+type).focus();});
+    document.getElementById('val-'+type).addEventListener('keydown',e=>{if(e.key==='Enter')addItem(type);});
+  });
+}
+function goalBarBg(type){
+  const map={fixed:'rgba(248,113,113,.12)',var:'rgba(251,191,36,.12)',inv:'rgba(167,139,250,.12)',extra:'rgba(74,222,128,.12)'};
+  return map[type];
+}
+function renderGoalBar(type){
+  const goals=getGoals();
+  const goal=goals[type]||0;
+  const spent=sum(curData()[type]);
+  const el=document.getElementById('goalbar-'+type);
+  if(!el)return;
+  if(!goal){el.innerHTML='';return;}
+  const pct=Math.min(100,Math.round(spent/goal*100));
+  const over=spent>goal;
+  const color=over?'var(--red)':pct>80?'var(--amber)':'var(--green)';
+  el.innerHTML=`<div class="goal-bar-wrap">
+    <div class="goal-bar-info">
+      <span>${fmt(spent)} de ${fmt(goal)}</span>
+      <span style="color:${color};font-weight:600;">${pct}%${over?' ⚠️':''}</span>
+    </div>
+    <div class="goal-track"><div class="goal-fill" style="width:${pct}%;background:${color};"></div></div>
+  </div>`;
+}
+function renderList(type){
+  const d=curData();
+  const el=document.getElementById('list-'+type);
+  if(!el)return;
+  const items=d[type];
+  const color=CAT_DEFS[type].color;
+  if(!items.length){el.innerHTML='<div class="empty">Nenhum item</div>';}
+  else{
+    el.innerHTML=items.map((item,i)=>`
+      <div class="item" id="item-${type}-${i}" ontouchstart="swipeStart(event,'${type}',${i})" ontouchmove="swipeMove(event,'${type}',${i})" ontouchend="swipeEnd(event,'${type}',${i})">
+        <span class="item-emoji">${item.emoji||'💰'}</span>
+        <div class="item-info">
+          <div class="item-name">${item.name}</div>
+          ${item.recur?'<div class="item-meta"><span class="recur-badge">↻ MENSAL</span></div>':''}
+        </div>
+        <div class="item-right">
+          <span class="item-val" style="color:${color}">${fmt(item.value)}</span>
+          <div class="item-actions">
+            <button class="act-btn" onclick="openEdit('${type}',${i})">✏️</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+  document.getElementById('tot-'+type).textContent=fmt(sum(items));
+  renderGoalBar(type);
+}
+
+// ── SWIPE TO DELETE ──
+let swipeData={};
+function swipeStart(e,type,i){
+  const t=e.touches[0];
+  swipeData={type,i,startX:t.clientX,startY:t.clientY,moved:false};
+}
+function swipeMove(e,type,i){
+  if(!swipeData||swipeData.type!==type||swipeData.i!==i)return;
+  const t=e.touches[0];
+  const dx=t.clientX-swipeData.startX;
+  const dy=Math.abs(t.clientY-swipeData.startY);
+  if(dy>20){swipeData=null;return;}
+  if(dx<-10){
+    e.preventDefault();
+    const el=document.getElementById(`item-${type}-${i}`);
+    if(el){el.style.transform=`translateX(${Math.max(dx,-80)}px)`;el.style.opacity=Math.max(0.4,1+dx/80);}
+    swipeData.moved=true;swipeData.dx=dx;
+  }
+}
+function swipeEnd(e,type,i){
+  if(!swipeData||!swipeData.moved)return;
+  const el=document.getElementById(`item-${type}-${i}`);
+  if(swipeData.dx<-60){
+    if(el){el.style.transform='translateX(-100%)';el.style.opacity='0';}
+    setTimeout(()=>removeItem(type,i),200);
+  } else {
+    if(el){el.style.transform='';el.style.opacity='';}
+  }
+  swipeData=null;
+}
+
+// ── ADD / REMOVE ──
+function addItem(type){
+  const nameEl=document.getElementById('name-'+type);
+  const valEl=document.getElementById('val-'+type);
+  const emojiEl=document.getElementById('emoji-'+type);
+  const recurEl=document.getElementById('recur-'+type);
+  const name=nameEl.value.trim();
+  const value=parseFloat(valEl.value);
+  if(!name||isNaN(value)||value<=0){nameEl.focus();return;}
+  const emoji=emojiEl.value;
+  const d=curData();
+  d[type].push({name,value,emoji,recur:recurEl.checked});
+  saveData(curY,curM,d);
+  nameEl.value='';valEl.value='';recurEl.checked=false;
+  renderList(type);updateSummary();
+  showToast('Lançamento adicionado ✓');
+}
+function removeItem(type,i){
+  const d=curData();
+  d[type].splice(i,1);
+  saveData(curY,curM,d);
+  renderList(type);updateSummary();
+}
+
+// ── EDIT MODAL ──
+function openEdit(type,i){
+  const d=curData();
+  const item=d[type][i];
+  editState={type,i};
+  document.getElementById('edit-name').value=item.name;
+  document.getElementById('edit-val').value=item.value;
+  document.getElementById('edit-recur').checked=!!item.recur;
+  const sel=document.getElementById('edit-emoji');
+  sel.innerHTML=CAT_DEFS[type].subcats.map(s=>`<option value="${s.e}"${s.e===item.emoji?' selected':''}>${s.e} ${s.n}</option>`).join('');
+  document.getElementById('edit-modal').style.display='block';
+}
+function closeModal(){document.getElementById('edit-modal').style.display='none';editState=null;}
+function saveEdit(){
+  if(!editState)return;
+  const d=curData();
+  const item=d[editState.type][editState.i];
+  item.name=document.getElementById('edit-name').value.trim()||item.name;
+  item.value=parseFloat(document.getElementById('edit-val').value)||item.value;
+  item.emoji=document.getElementById('edit-emoji').value;
+  item.recur=document.getElementById('edit-recur').checked;
+  saveData(curY,curM,d);
+  closeModal();renderList(editState?.type||'fixed');updateSummary();
+  showToast('Salvo ✓');
+}
+function deleteEdit(){
+  if(!editState)return;
+  removeItem(editState.type,editState.i);
+  closeModal();showToast('Excluído');
+}
+
+// ── SUMMARY ──
+function updateSummary(){
+  const d=curData();
+  const income=(d.income||0)+sum(d.extra);
+  const expenses=sum(d.fixed)+sum(d.var);
+  const invest=sum(d.inv);
+  const balance=income-expenses-invest;
+  const savingsPct=income>0?Math.round((invest+Math.max(0,balance))/income*100):0;
+  document.getElementById('s-expenses').textContent=fmt(expenses);
+  document.getElementById('s-invest').textContent=fmt(invest);
+  const balEl=document.getElementById('s-balance');
+  balEl.textContent=(balance<0?'-':'')+fmt(balance);
+  balEl.className='card-value '+(balance<0?'red':balance>0?'green':'neutral');
+  const badge=document.getElementById('savings-badge');
+  badge.textContent=savingsPct+'% poupado';
+  badge.className='savings-badge'+(savingsPct<10?' danger':savingsPct<20?' warn':'');
+}
+
+// ── GOALS SCREEN ──
+function getCustomGoals(){try{const r=localStorage.getItem('fin2_custom_goals');return r?JSON.parse(r):[];}catch(e){return[];}}
+function saveCustomGoals(arr){try{localStorage.setItem('fin2_custom_goals',JSON.stringify(arr));}catch(e){}}
+
+let editingCustomGoalIdx=-1;
+
+function renderGoalsScreen(){
+  // ── Category goals (fixed 4) ──
+  const goals=getGoals();
+  const html=Object.entries(CAT_DEFS).map(([type,def])=>{
+    const goal=goals[type]||0;
+    const spent=sum(curData()[type]);
+    const pct=goal>0?Math.min(100,Math.round(spent/goal*100)):0;
+    const over=goal>0&&spent>goal;
+    const color=over?'var(--red)':pct>80?'var(--amber)':'var(--green)';
+    const bgColor=over?'var(--red-dim)':pct>80?'var(--amber-dim)':'var(--green-dim)';
+    return `<div class="goal-item">
+      <div class="goal-item-header">
+        <div class="goal-item-title">${def.icon} ${def.label}</div>
+        <button class="setting-btn" onclick="openGoalModal('${type}','cat')">${goal?'Editar':'+ Meta'}</button>
+      </div>
+      ${goal?`
+        <div class="goal-bar-info" style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;">
+          <span>${fmt(spent)} / ${fmt(goal)}</span>
+          <span class="goal-pct-badge" style="background:${bgColor};color:${color};">${pct}%${over?' ⚠️':''}</span>
+        </div>
+        <div class="goal-track"><div class="goal-fill" style="width:${pct}%;background:${color};"></div></div>
+      `:`<div style="font-size:13px;color:var(--hint);">Sem meta definida</div>`}
+    </div>`;
+  }).join('');
+  document.getElementById('goals-list').innerHTML=html;
+
+  // ── Custom goals ──
+  renderCustomGoals();
+
+  // bind enter key on add row
+  const nEl=document.getElementById('goal-custom-name');
+  const vEl=document.getElementById('goal-custom-val');
+  if(nEl)nEl.onkeydown=e=>{if(e.key==='Enter')vEl&&vEl.focus();};
+  if(vEl)vEl.onkeydown=e=>{if(e.key==='Enter')addCustomGoal();};
+}
+
+function renderCustomGoals(){
+  const customs=getCustomGoals();
+  const el=document.getElementById('goals-custom-list');
+  if(!el)return;
+  if(!customs.length){
+    el.innerHTML='<div class="empty" style="padding:8px 0 4px;">Nenhuma meta personalizada ainda.</div>';
+    return;
+  }
+  el.innerHTML=customs.map((g,i)=>{
+    if(i===editingCustomGoalIdx){
+      return `<div class="goal-item" style="padding:10px 12px;">
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input id="cg-edit-name" class="add-input" type="text" value="${g.name}" placeholder="Nome" style="flex:1;" />
+          <input id="cg-edit-val" class="add-input val" type="number" value="${g.value}" placeholder="R$" inputmode="decimal" style="width:90px;" />
+          <button onclick="saveCustomGoalEdit(${i})" style="width:34px;height:34px;border-radius:50%;background:var(--green);border:none;color:#000;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">✓</button>
+          <button onclick="cancelCustomGoalEdit()" style="width:34px;height:34px;border-radius:50%;background:var(--surface3);border:none;color:var(--text);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">✕</button>
+        </div>
+      </div>`;
+    }
+    const saved=g.saved||0;
+    const target=g.value||0;
+    const pct=target>0?Math.min(100,Math.round(saved/target*100)):0;
+    const done=saved>=target&&target>0;
+    const color=done?'var(--green)':pct>80?'var(--amber)':'var(--blue)';
+    const bgColor=done?'var(--green-dim)':pct>80?'var(--amber-dim)':'var(--blue-dim)';
+    const remaining=Math.max(0,target-saved);
+    return `<div class="goal-item">
+      <div class="goal-item-header">
+        <div class="goal-item-title">🎯 ${g.name}</div>
+        <div style="display:flex;gap:5px;">
+          <button class="setting-btn" onclick="startCustomGoalEdit(${i})">✏️</button>
+          <button class="setting-btn" style="background:var(--red-dim);color:var(--red);border-color:transparent;" onclick="deleteCustomGoal(${i})">🗑️</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;">
+        <span>${fmt(saved)} <span style="color:var(--hint);">de ${fmt(target)}</span></span>
+        <span class="goal-pct-badge" style="background:${bgColor};color:${color};">${done?'✓ Concluída':pct+'%'}</span>
+      </div>
+      <div class="goal-track" style="margin-bottom:10px;"><div class="goal-fill" style="width:${pct}%;background:${color};"></div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:11px;color:var(--hint);">${done?'Meta atingida! 🎉':'Faltam '+fmt(remaining)}</span>
+        ${!done?`<button class="setting-btn" style="background:var(--green-dim);color:var(--green);border-color:transparent;font-weight:600;" onclick="openAporteModal(${i})">+ Lançar aporte</button>`:''}
+      </div>
+      ${(g.aportes&&g.aportes.length)?`<div style="font-size:11px;color:var(--hint);margin-top:6px;">Último aporte: ${fmt(g.aportes[g.aportes.length-1].val)} em ${g.aportes[g.aportes.length-1].date}</div>`:''}
+    </div>`;
+  }).join('');
+
+  if(editingCustomGoalIdx>=0){
+    setTimeout(()=>{
+      const nEl=document.getElementById('cg-edit-name');
+      const vEl=document.getElementById('cg-edit-val');
+      if(nEl){nEl.focus();nEl.select();nEl.onkeydown=e=>{if(e.key==='Enter')vEl&&vEl.focus();if(e.key==='Escape')cancelCustomGoalEdit();};}
+      if(vEl){vEl.onkeydown=e=>{if(e.key==='Enter')saveCustomGoalEdit(editingCustomGoalIdx);if(e.key==='Escape')cancelCustomGoalEdit();};}
+    },30);
+  }
+}
+
+function addCustomGoal(){
+  const nEl=document.getElementById('goal-custom-name');
+  const vEl=document.getElementById('goal-custom-val');
+  const name=nEl.value.trim();
+  const value=parseFloat(vEl.value)||0;
+  if(!name){nEl.focus();return;}
+  if(!value){vEl.focus();return;}
+  const arr=getCustomGoals();
+  arr.push({name,value,spent:0});
+  saveCustomGoals(arr);
+  nEl.value='';vEl.value='';
+  renderCustomGoals();
+  showToast('Meta adicionada ✓');
+}
+
+function startCustomGoalEdit(i){
+  editingCustomGoalIdx=i;
+  renderCustomGoals();
+}
+function cancelCustomGoalEdit(){
+  editingCustomGoalIdx=-1;
+  renderCustomGoals();
+}
+function saveCustomGoalEdit(i){
+  const nEl=document.getElementById('cg-edit-name');
+  const vEl=document.getElementById('cg-edit-val');
+  const name=nEl.value.trim();
+  const value=parseFloat(vEl.value)||0;
+  if(!name){nEl.focus();return;}
+  if(!value){vEl.focus();return;}
+  const arr=getCustomGoals();
+  arr[i]={...arr[i],name,value};
+  saveCustomGoals(arr);
+  editingCustomGoalIdx=-1;
+  renderCustomGoals();
+  showToast('Meta atualizada ✓');
+}
+function deleteCustomGoal(i){
+  const arr=getCustomGoals();
+  arr.splice(i,1);
+  saveCustomGoals(arr);
+  if(editingCustomGoalIdx===i)editingCustomGoalIdx=-1;
+  renderCustomGoals();
+  showToast('Meta removida');
+}
+
+// ── APORTE MODAL ──
+let aporteIdx=-1;
+function openAporteModal(i){
+  aporteIdx=i;
+  const arr=getCustomGoals();
+  const g=arr[i];
+  const saved=g.saved||0;
+  const target=g.value||0;
+  const pct=target>0?Math.min(100,Math.round(saved/target*100)):0;
+  const remaining=Math.max(0,target-saved);
+  document.getElementById('aporte-modal-title').textContent='🎯 '+g.name;
+  document.getElementById('aporte-saved-label').textContent='Guardado: '+fmt(saved);
+  document.getElementById('aporte-pct-label').textContent=pct+'%';
+  document.getElementById('aporte-bar').style.width=pct+'%';
+  document.getElementById('aporte-remaining-label').textContent=saved>=target?'Meta atingida! 🎉':'Faltam '+fmt(remaining);
+  const hist=g.aportes||[];
+  document.getElementById('aporte-history-label').textContent=hist.length?`${hist.length} aporte(s) lançado(s) no total`:'Nenhum aporte ainda';
+  document.getElementById('aporte-undo-btn').style.display=hist.length?'block':'none';
+  document.getElementById('aporte-val').value='';
+  document.getElementById('aporte-modal').style.display='block';
+  setTimeout(()=>document.getElementById('aporte-val').focus(),100);
+  document.getElementById('aporte-val').onkeydown=e=>{if(e.key==='Enter')saveAporte();};
+}
+function closeAporteModal(){
+  document.getElementById('aporte-modal').style.display='none';
+  aporteIdx=-1;
+}
+function saveAporte(){
+  if(aporteIdx<0)return;
+  const v=parseFloat(document.getElementById('aporte-val').value)||0;
+  if(!v){document.getElementById('aporte-val').focus();return;}
+  const arr=getCustomGoals();
+  const g=arr[aporteIdx];
+  if(!g.aportes)g.aportes=[];
+  const today=new Date().toLocaleDateString('pt-BR');
+  g.aportes.push({val:v,date:today});
+  g.saved=(g.saved||0)+v;
+  saveCustomGoals(arr);
+  closeAporteModal();
+  renderCustomGoals();
+  renderGoalManagerCustom(document.getElementById('gmgr-list'));
+  showToast('Aporte de '+fmt(v)+' registrado ✓');
+}
+function undoLastAporte(){
+  if(aporteIdx<0)return;
+  const arr=getCustomGoals();
+  const g=arr[aporteIdx];
+  if(!g.aportes||!g.aportes.length)return;
+  const last=g.aportes.pop();
+  g.saved=Math.max(0,(g.saved||0)-last.val);
+  saveCustomGoals(arr);
+  closeAporteModal();
+  renderCustomGoals();
+  renderGoalManagerCustom(document.getElementById('gmgr-list'));
+  showToast('Aporte desfeito ✓');
+}
+
+function openGoalModal(type,kind){
+  goalState={type,kind:kind||'cat'};
+  const goals=getGoals();
+  document.getElementById('goal-modal-title').textContent='Meta: '+CAT_DEFS[type].label;
+  document.getElementById('goal-val').value=goals[type]||'';
+  const delBtn=document.getElementById('goal-delete-btn');
+  if(delBtn)delBtn.style.display=goals[type]?'block':'none';
+  document.getElementById('goal-modal').style.display='block';
+  setTimeout(()=>document.getElementById('goal-val').focus(),100);
+}
+function closeGoalModal(){document.getElementById('goal-modal').style.display='none';goalState=null;}
+function saveGoal(){
+  if(!goalState)return;
+  const goals=getGoals();
+  const v=parseFloat(document.getElementById('goal-val').value)||0;
+  if(!v){showToast('Digite um valor válido');return;}
+  goals[goalState.type]=v;
+  saveGoals(goals);
+  closeGoalModal();
+  renderGoalsScreen();
+  renderList(goalState.type);
+  showToast('Meta salva ✓');
+}
+function deleteGoal(){
+  if(!goalState)return;
+  const goals=getGoals();
+  delete goals[goalState.type];
+  saveGoals(goals);
+  closeGoalModal();
+  renderGoalsScreen();
+  renderList(goalState.type);
+  showToast('Meta removida');
+}
+
+// ── CHART ──
+function setChartTab(tab,btn){
+  activeChartTab=tab;
+  document.querySelectorAll('.chart-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['donut','trend','proj'].forEach(t=>document.getElementById('chart-'+t).style.display=t===tab?'block':'none');
+  if(tab==='donut')renderDonut();
+  else if(tab==='trend')renderTrend();
+  else renderProj();
+}
+
+function renderDonut(){
+  const d=curData();
+  const income=(d.income||0)+sum(d.extra);
+  const fixed=sum(d.fixed);
+  const varV=sum(d.var);
+  const inv=sum(d.inv);
+  const free=Math.max(0,income-fixed-varV-inv);
+  const total=fixed+varV+inv+free;
+  document.getElementById('donut-total').textContent=fmt(total);
+  const cats=[
+    {name:'Custos fixos',val:fixed,color:'#f87171'},
+    {name:'Variáveis',val:varV,color:'#fbbf24'},
+    {name:'Investimentos',val:inv,color:'#a78bfa'},
+    {name:'Saldo livre',val:free,color:'#4ade80'},
+  ].filter(c=>c.val>0);
+  const r=70,cx=90,cy=90,stroke=22,circ=2*Math.PI*r;
+  let offset=-0.25*circ;
+  let svgH=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#222" stroke-width="${stroke}"/>`;
+  cats.forEach(c=>{
+    const dash=total>0?(c.val/total)*circ:0;
+    svgH+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c.color}" stroke-width="${stroke}" stroke-dasharray="${dash.toFixed(1)} ${(circ-dash).toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}"/>`;
+    offset-=dash;
+  });
+  const lgH=cats.map(c=>{
+    const pct=total>0?Math.round(c.val/total*100):0;
+    return `<div class="legend-row">
+      <div class="legend-left"><div class="legend-dot" style="background:${c.color}"></div>
+        <div><div class="legend-name">${c.name}</div><div class="legend-pct">${pct}% do total</div></div>
+      </div>
+      <div class="legend-amount" style="color:${c.color}">${fmt(c.val)}</div>
+    </div>`;
+  }).join('');
+  const income2=(d.income||0)+sum(d.extra);
+  const barsH=income2>0?[
+    {name:'Gastos / renda',val:fixed+varV,color:'#f87171'},
+    {name:'Investimentos / renda',val:inv,color:'#a78bfa'},
+  ].map(b=>{
+    const pct=Math.min(100,Math.round(b.val/income2*100));
+    return `<div class="bar-label"><span>${b.name}</span><span style="color:${b.color}">${pct}%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${b.color}"></div></div>`;
+  }).join(''):'';
+
+  document.getElementById('chart-donut').innerHTML=`
+    <div style="display:flex;flex-direction:column;align-items:center;padding:16px 0 8px;">
+      <div class="donut-container">
+        <svg class="donut-svg" viewBox="0 0 180 180">${svgH}</svg>
+        <div class="donut-center">
+          <div class="donut-label">Total</div>
+          <div class="donut-val" id="donut-total">${fmt(total)}</div>
+        </div>
+      </div>
+    </div>
+    <div class="legend-grid">${lgH}</div>
+    <div class="bar-section" style="margin-top:16px;">${barsH}</div>`;
+}
+
+function renderTrend(){
+  const months=[];
+  for(let i=5;i>=0;i--){
+    let m=curM-i, y=curY;
+    if(m<0){m+=12;y--;}
+    months.push({m,y,label:MONTHS[m].slice(0,3)});
+  }
+  const series=months.map(({m,y,label})=>{
+    const d=getData(y,m);
+    const income=(d.income||0)+sum(d.extra);
+    const exp=sum(d.fixed)+sum(d.var);
+    const inv=sum(d.inv);
+    return{label,income,exp,inv};
+  });
+  const maxVal=Math.max(...series.map(s=>Math.max(s.income,s.exp+s.inv)),1);
+  const W=320,H=160,padL=10,padB=24,padT=10;
+  const xStep=(W-padL)/(series.length-1);
+  const yScale=v=>(H-padB-padT)*(1-v/maxVal)+padT;
+  function line(key,color){
+    const pts=series.map((s,i)=>`${padL+i*xStep},${yScale(s[key])}`).join(' ');
+    return `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  function dots(key,color){
+    return series.map((s,i)=>`<circle cx="${padL+i*xStep}" cy="${yScale(s[key])}" r="3" fill="${color}"/>`).join('');
+  }
+  const labels=series.map((s,i)=>`<text x="${padL+i*xStep}" y="${H-6}" text-anchor="middle" font-size="10" fill="#888">${s.label}</text>`).join('');
+  const svgH=`<svg class="trend-svg" viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px;">
+    ${line('income','#4ade80')}${dots('income','#4ade80')}
+    ${line('exp','#f87171')}${dots('exp','#f87171')}
+    ${line('inv','#a78bfa')}${dots('inv','#a78bfa')}
+    ${labels}
+  </svg>`;
+  const last=series[series.length-1];const prev=series[series.length-2];
+  const chg=prev.exp>0?Math.round((last.exp-prev.exp)/prev.exp*100):0;
+  const chgColor=chg>0?'var(--red)':chg<0?'var(--green)':'var(--muted)';
+  document.getElementById('chart-trend').innerHTML=`
+    <div style="margin:16px 0 8px;">
+      <div class="legend-grid" style="flex-direction:row;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <span style="display:flex;align-items:center;gap:6px;font-size:12px;"><span style="width:10px;height:10px;border-radius:2px;background:#4ade80;display:inline-block;"></span>Renda</span>
+        <span style="display:flex;align-items:center;gap:6px;font-size:12px;"><span style="width:10px;height:10px;border-radius:2px;background:#f87171;display:inline-block;"></span>Gastos</span>
+        <span style="display:flex;align-items:center;gap:6px;font-size:12px;"><span style="width:10px;height:10px;border-radius:2px;background:#a78bfa;display:inline-block;"></span>Invest.</span>
+      </div>
+      <div class="trend-chart">${svgH}</div>
+      <div style="margin-top:12px;background:var(--surface);border-radius:var(--radius-sm);padding:12px;font-size:13px;">
+        Gastos ${chg>0?'aumentaram':'diminuíram'} <span style="color:${chgColor};font-weight:600;">${Math.abs(chg)}%</span> em relação ao mês anterior.
+      </div>
+    </div>`;
+}
+
+function renderProj(){
+  const months=[];
+  for(let i=2;i>=0;i--){
+    let m=curM-i, y=curY; if(m<0){m+=12;y--;} months.push({m,y});
+  }
+  const avgs=months.map(({m,y})=>{const d=getData(y,m);return{income:(d.income||0)+sum(d.extra),exp:sum(d.fixed)+sum(d.var),inv:sum(d.inv)};});
+  const avgIncome=avgs.reduce((s,a)=>s+a.income,0)/avgs.length;
+  const avgExp=avgs.reduce((s,a)=>s+a.exp,0)/avgs.length;
+  const avgInv=avgs.reduce((s,a)=>s+a.inv,0)/avgs.length;
+  const avgBal=avgIncome-avgExp-avgInv;
+  const monthsLeft=12-curM;
+  document.getElementById('chart-proj').innerHTML=`
+    <div style="padding-top:12px;">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">Projeção baseada na média dos últimos 3 meses.</div>
+      <div class="proj-card">
+        <div class="proj-title">📅 Média mensal</div>
+        <div class="proj-row"><span>Renda média</span><span style="color:var(--green)">${fmt(avgIncome)}</span></div>
+        <div class="proj-row"><span>Gastos médios</span><span style="color:var(--red)">${fmt(avgExp)}</span></div>
+        <div class="proj-row"><span>Investimento médio</span><span style="color:var(--purple)">${fmt(avgInv)}</span></div>
+        <div class="proj-row" style="border-top:1px solid var(--border);margin-top:6px;padding-top:6px;font-weight:500;">
+          <span>Saldo médio</span><span style="color:${avgBal>=0?'var(--green)':'var(--red)'}">${avgBal<0?'-':''}${fmt(avgBal)}</span>
+        </div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-title">📆 Projeção até Dezembro (${monthsLeft} meses)</div>
+        <div class="proj-row"><span>Renda esperada</span><span style="color:var(--green)">${fmt(avgIncome*monthsLeft)}</span></div>
+        <div class="proj-row"><span>Gastos esperados</span><span style="color:var(--red)">${fmt(avgExp*monthsLeft)}</span></div>
+        <div class="proj-row"><span>Investimentos</span><span style="color:var(--purple)">${fmt(avgInv*monthsLeft)}</span></div>
+        <div class="proj-row" style="border-top:1px solid var(--border);margin-top:6px;padding-top:6px;font-weight:500;">
+          <span>Acumulado livre</span><span style="color:${avgBal>=0?'var(--green)':'var(--red)'}">${avgBal<0?'-':''}${fmt(avgBal*monthsLeft)}</span>
+        </div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-title">🏦 Taxa de poupança</div>
+        <div class="proj-row"><span>% da renda poupada</span><span style="color:${avgIncome>0&&(avgInv/avgIncome)>=0.2?'var(--green)':'var(--amber)'}">${avgIncome>0?Math.round((avgInv/avgIncome)*100):0}%</span></div>
+        <div style="font-size:12px;color:var(--hint);margin-top:6px;">Meta recomendada: 20% da renda</div>
+      </div>
+    </div>`;
+}
+
+// ── HISTORY ──
+let histFilterType='all';
+function setFilter(f,btn){
+  histFilterType=f;
+  document.querySelectorAll('.filter-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHistory();
+}
+function renderHistory(){
+  const q=(document.getElementById('search-input')?.value||'').toLowerCase();
+  const el=document.getElementById('hist-content');
+  let html='';let found=false;
+  const catMap={fixed:'Fixo',var:'Variável',inv:'Investimento',extra:'Receita extra'};
+  const clsMap={fixed:'out',var:'out',inv:'inv',extra:'inc'};
+  const signMap={fixed:'-',var:'-',inv:'-',extra:'+'};
+  for(let y=curY;y>=curY-1;y--){
+    for(let m=(y===curY?curM:11);m>=0;m--){
+      const d=getData(y,m);
+      let allItems=[];
+      Object.keys(CAT_DEFS).forEach(type=>{
+        if(histFilterType!=='all'&&histFilterType!==type)return;
+        d[type].forEach(item=>{
+          if(q&&!item.name.toLowerCase().includes(q))return;
+          allItems.push({...item,type});
+        });
+      });
+      if(!allItems.length)continue;
+      found=true;
+      const income=(d.income||0)+sum(d.extra);
+      const expenses=sum(d.fixed)+sum(d.var);
+      const inv=sum(d.inv);
+      const bal=income-expenses-inv;
+      const balColor=bal<0?'var(--red)':'var(--green)';
+      html+=`<div class="hist-month"><div class="hist-month-header"><span>${MONTHS[m]} ${y}</span><span style="color:${balColor};font-family:var(--mono);">${bal<0?'-':'+'}${fmt(bal)}</span></div>`;
+      allItems.forEach(item=>{
+        html+=`<div class="hist-item">
+          <div class="hist-item-left">
+            <span class="hist-emoji">${item.emoji||'💰'}</span>
+            <div><div class="hist-name">${item.name}</div><div class="hist-cat">${catMap[item.type]}${item.recur?' · ↻':''}</div></div>
+          </div>
+          <div class="hist-val ${clsMap[item.type]}">${signMap[item.type]} ${fmt(item.value)}</div>
+        </div>`;
+      });
+      html+='</div>';
+    }
+  }
+  el.innerHTML=found?html:'<div class="no-history">Nenhum lançamento encontrado.</div>';
+}
+
+// ── EXPORT / IMPORT ──
+function exportData(){
+  const allData={};
+  for(let y=curY-2;y<=curY+1;y++){
+    for(let m=0;m<12;m++){
+      const k=sk(y,m);
+      const v=localStorage.getItem(k);
+      if(v)allData[k]=JSON.parse(v);
+    }
+  }
+  const goals=getGoals();
+  const customGoals=getCustomGoals();
+  const blob=new Blob([JSON.stringify({data:allData,goals,customGoals,exported:new Date().toISOString()},null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`financas-pro-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();showToast('Backup exportado ✓');
+}
+function importData(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const obj=JSON.parse(ev.target.result);
+      if(obj.data){Object.entries(obj.data).forEach(([k,v])=>localStorage.setItem(k,JSON.stringify(v)));}
+      if(obj.goals)saveGoals(obj.goals);
+      if(obj.customGoals)saveCustomGoals(obj.customGoals);
+      showToast('Backup importado ✓');renderAll();
+    }catch(err){showToast('Arquivo inválido ✗');}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+function exportCSV(){
+  const d=curData();
+  let rows=[['Tipo','Categoria','Nome','Valor','Recorrente']];
+  Object.entries(CAT_DEFS).forEach(([type,def])=>{
+    d[type].forEach(item=>{
+      rows.push([def.label,item.emoji+' '+item.name,item.name,item.value.toFixed(2),item.recur?'Sim':'Não']);
+    });
+  });
+  const csv=rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`financas-${MONTHS[curM]}-${curY}.csv`;
+  a.click();showToast('CSV exportado ✓');
+}
+function clearAll(){
+  if(!confirm('Apagar TODOS os dados? Esta ação não pode ser desfeita.'))return;
+  for(let y=curY-3;y<=curY+1;y++)for(let m=0;m<12;m++)localStorage.removeItem(sk(y,m));
+  localStorage.removeItem('fin2_goals');
+  localStorage.removeItem('fin2_custom_goals');
+  showToast('Dados apagados');renderAll();
+}
+
+// ── CATEGORY MANAGER ──
+let activeCatTab='fixed';
+let editingCatIdx=-1;
+
+function selectCatTab(type,btn){
+  activeCatTab=type;
+  editingCatIdx=-1;
+  document.querySelectorAll('.catmgr-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCatManager();
+}
+
+function renderCatManager(){
+  const subcats=getSubcats(activeCatTab);
+  const list=document.getElementById('catmgr-list');
+  if(!list)return;
+  if(!subcats.length){
+    list.innerHTML='<div class="empty">Nenhuma opção. Adicione abaixo.</div>';
+  } else {
+    list.innerHTML=subcats.map((s,i)=>{
+      if(i===editingCatIdx){
+        return `<div class="catmgr-item" id="catmgr-edit-row" style="gap:5px;padding:7px 8px;">
+          <input id="catmgr-edit-emoji" style="width:38px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-xs);padding:5px 4px;color:var(--text);font-size:16px;text-align:center;outline:none;" value="${s.e}" maxlength="2"/>
+          <input id="catmgr-edit-name" style="flex:1;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-xs);padding:6px 9px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;" value="${s.n}"/>
+          <button onclick="saveEditSubcat(${i})" style="width:28px;height:28px;border-radius:50%;background:var(--green);border:none;color:#000;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">✓</button>
+          <button onclick="cancelEditSubcat()" style="width:28px;height:28px;border-radius:50%;background:var(--surface3);border:none;color:var(--text);font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">✕</button>
+        </div>`;
+      }
+      return `<div class="catmgr-item">
+        <span class="catmgr-emoji">${s.e}</span>
+        <span class="catmgr-name">${s.n}</span>
+        <button class="catmgr-del" onclick="startEditSubcat(${i})" title="Editar" style="color:var(--blue);">✏️</button>
+        <button class="catmgr-del" onclick="delSubcat(${i})" title="Remover">🗑️</button>
+      </div>`;
+    }).join('');
+    if(editingCatIdx>=0){
+      setTimeout(()=>{
+        const el=document.getElementById('catmgr-edit-name');
+        if(el){el.focus();el.select();el.onkeydown=e=>{if(e.key==='Enter')saveEditSubcat(editingCatIdx);if(e.key==='Escape')cancelEditSubcat();};}
+      },30);
+    }
+  }
+  const nEl=document.getElementById('catmgr-name');
+  if(nEl)nEl.onkeydown=e=>{if(e.key==='Enter')addSubcat();};
+}
+
+function startEditSubcat(i){
+  editingCatIdx=i;
+  renderCatManager();
+}
+function cancelEditSubcat(){
+  editingCatIdx=-1;
+  renderCatManager();
+}
+function saveEditSubcat(i){
+  const eEl=document.getElementById('catmgr-edit-emoji');
+  const nEl=document.getElementById('catmgr-edit-name');
+  const e=(eEl.value.trim()||'📌');
+  const n=nEl.value.trim();
+  if(!n){nEl.focus();return;}
+  const arr=getSubcats(activeCatTab);
+  arr[i]={e,n};
+  saveSubcats(activeCatTab,arr);
+  editingCatIdx=-1;
+  renderCatManager();
+  renderSections();
+  showToast('Opção atualizada ✓');
+}
+
+function addSubcat(){
+  const eEl=document.getElementById('catmgr-emoji');
+  const nEl=document.getElementById('catmgr-name');
+  const e=(eEl.value.trim()||'📌');
+  const n=nEl.value.trim();
+  if(!n){nEl.focus();return;}
+  const arr=getSubcats(activeCatTab);
+  arr.push({e,n});
+  saveSubcats(activeCatTab,arr);
+  eEl.value=''; nEl.value='';
+  editingCatIdx=-1;
+  renderCatManager();
+  renderSections();
+  showToast('Opção adicionada ✓');
+}
+
+function delSubcat(i){
+  if(editingCatIdx===i)editingCatIdx=-1;
+  const arr=getSubcats(activeCatTab);
+  arr.splice(i,1);
+  saveSubcats(activeCatTab,arr);
+  renderCatManager();
+  renderSections();
+  showToast('Opção removida');
+}
+
+// ── GOAL MANAGER (settings panel) ──
+let activeGoalTab='fixed';
+let editingGoalType=null; // for cat goals inline edit
+let editingCustomIdx=-1;  // for custom goals inline edit
+
+function selectGoalTab(type,btn){
+  activeGoalTab=type;
+  editingGoalType=null;
+  editingCustomIdx=-1;
+  document.querySelectorAll('#gmgr-list').forEach(()=>{});
+  document.querySelectorAll('[id^="gmgr-tab-"]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGoalManager();
+}
+
+function renderGoalManager(){
+  const el=document.getElementById('gmgr-list');
+  if(!el)return;
+  if(activeGoalTab==='custom'){
+    renderGoalManagerCustom(el);
+  } else {
+    renderGoalManagerCat(el, activeGoalTab);
+  }
+}
+
+function renderGoalManagerCat(el, type){
+  const goals=getGoals();
+  const val=goals[type]||0;
+  const def=CAT_DEFS[type];
+  if(editingGoalType===type){
+    el.innerHTML=`<div style="display:flex;gap:6px;align-items:center;margin-top:8px;">
+      <span style="font-size:15px;">${def.icon}</span>
+      <input id="gmgr-cat-val" class="add-input val" type="number" placeholder="R$" value="${val||''}" inputmode="decimal" style="flex:1;" />
+      <button onclick="saveGoalManagerCat('${type}')" style="width:34px;height:34px;border-radius:50%;background:var(--green);border:none;color:#000;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">✓</button>
+      <button onclick="cancelGoalManagerEdit()" style="width:34px;height:34px;border-radius:50%;background:var(--surface3);border:none;color:var(--text);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">✕</button>
+    </div>`;
+    setTimeout(()=>{
+      const v=document.getElementById('gmgr-cat-val');
+      if(v){v.focus();v.select();v.onkeydown=e=>{if(e.key==='Enter')saveGoalManagerCat(type);if(e.key==='Escape')cancelGoalManagerEdit();};}
+    },30);
+  } else {
+    el.innerHTML=`<div class="catmgr-item" style="margin-top:8px;">
+      <span class="catmgr-emoji">${def.icon}</span>
+      <span class="catmgr-name">${val ? fmt(val)+' / mês' : 'Sem meta'}</span>
+      <button class="catmgr-del" onclick="startGoalManagerCatEdit('${type}')" style="color:var(--blue);">✏️</button>
+      ${val?`<button class="catmgr-del" onclick="deleteGoalManagerCat('${type}')">🗑️</button>`:''}
+    </div>`;
+  }
+}
+
+function startGoalManagerCatEdit(type){editingGoalType=type;renderGoalManager();}
+function cancelGoalManagerEdit(){editingGoalType=null;editingCustomIdx=-1;renderGoalManager();}
+function saveGoalManagerCat(type){
+  const v=parseFloat(document.getElementById('gmgr-cat-val').value)||0;
+  if(!v){document.getElementById('gmgr-cat-val').focus();return;}
+  const goals=getGoals();goals[type]=v;saveGoals(goals);
+  editingGoalType=null;renderGoalManager();renderGoalsScreen();renderList(type);showToast('Meta salva ✓');
+}
+function deleteGoalManagerCat(type){
+  const goals=getGoals();delete goals[type];saveGoals(goals);
+  editingGoalType=null;renderGoalManager();renderGoalsScreen();renderList(type);showToast('Meta removida');
+}
+
+function renderGoalManagerCustom(el){
+  if(!el)return;
+  const customs=getCustomGoals();
+  let html='';
+  customs.forEach((g,i)=>{
+    if(i===editingCustomIdx){
+      html+=`<div class="catmgr-item" style="gap:5px;padding:7px 8px;">
+        <input id="gmgr-cg-name" class="catmgr-add-name" type="text" value="${g.name}" placeholder="Nome" style="flex:1;" />
+        <input id="gmgr-cg-val" class="add-input val" type="number" value="${g.value}" placeholder="R$" inputmode="decimal" style="width:80px;" />
+        <button onclick="saveGoalManagerCustom(${i})" style="width:28px;height:28px;border-radius:50%;background:var(--green);border:none;color:#000;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">✓</button>
+        <button onclick="cancelGoalManagerEdit()" style="width:28px;height:28px;border-radius:50%;background:var(--surface3);border:none;color:var(--text);font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">✕</button>
+      </div>`;
+    } else {
+      const saved=g.saved||0;
+      const target=g.value||0;
+      const pct=target>0?Math.min(100,Math.round(saved/target*100)):0;
+      const done=saved>=target&&target>0;
+      const color=done?'var(--green)':pct>80?'var(--amber)':'var(--blue)';
+      html+=`<div class="goal-item" style="margin-bottom:6px;">
+        <div class="goal-item-header" style="margin-bottom:6px;">
+          <div class="goal-item-title" style="font-size:13px;">🎯 ${g.name}</div>
+          <div style="display:flex;gap:4px;">
+            <button class="catmgr-del" onclick="openAporteModal(${i})" style="color:var(--green);width:auto;padding:0 6px;border-radius:var(--radius-xs);font-size:11px;font-weight:600;">+ Aporte</button>
+            <button class="catmgr-del" onclick="startGoalManagerCustomEdit(${i})" style="color:var(--blue);">✏️</button>
+            <button class="catmgr-del" onclick="deleteGoalManagerCustom(${i})">🗑️</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px;">
+          <span>${fmt(saved)} de ${fmt(target)}</span>
+          <span style="color:${color};font-weight:600;">${done?'✓ Concluída':pct+'%'}</span>
+        </div>
+        <div class="goal-track"><div class="goal-fill" style="width:${pct}%;background:${color};"></div></div>
+      </div>`;
+    }
+  });
+  if(!customs.length) html='<div class="empty">Nenhuma meta extra ainda.</div>';
+  html+=`<div class="catmgr-add" style="margin-top:8px;">
+    <input class="catmgr-add-name" type="text" id="gmgr-cg-new-name" placeholder="Nome da meta..." style="flex:1;" />
+    <input class="add-input val" type="number" id="gmgr-cg-new-val" placeholder="R$" inputmode="decimal" style="width:80px;" />
+    <button class="catmgr-add-btn" onclick="addGoalManagerCustom()">+</button>
+  </div>`;
+  el.innerHTML=html;
+  if(editingCustomIdx>=0){
+    setTimeout(()=>{
+      const n=document.getElementById('gmgr-cg-name');
+      const v=document.getElementById('gmgr-cg-val');
+      if(n){n.focus();n.select();n.onkeydown=e=>{if(e.key==='Enter')v&&v.focus();if(e.key==='Escape')cancelGoalManagerEdit();};}
+      if(v)v.onkeydown=e=>{if(e.key==='Enter')saveGoalManagerCustom(editingCustomIdx);if(e.key==='Escape')cancelGoalManagerEdit();};
+    },30);
+  } else {
+    const nn=document.getElementById('gmgr-cg-new-name');
+    const nv=document.getElementById('gmgr-cg-new-val');
+    if(nn)nn.onkeydown=e=>{if(e.key==='Enter')nv&&nv.focus();};
+    if(nv)nv.onkeydown=e=>{if(e.key==='Enter')addGoalManagerCustom();};
+  }
+}
+
+function startGoalManagerCustomEdit(i){editingCustomIdx=i;renderGoalManager();}
+function saveGoalManagerCustom(i){
+  const n=document.getElementById('gmgr-cg-name').value.trim();
+  const v=parseFloat(document.getElementById('gmgr-cg-val').value)||0;
+  if(!n||!v)return;
+  const arr=getCustomGoals();arr[i]={...arr[i],name:n,value:v};saveCustomGoals(arr);
+  editingCustomIdx=-1;renderGoalManager();renderGoalsScreen();showToast('Meta atualizada ✓');
+}
+function deleteGoalManagerCustom(i){
+  const arr=getCustomGoals();arr.splice(i,1);saveCustomGoals(arr);
+  if(editingCustomIdx===i)editingCustomIdx=-1;
+  renderGoalManager();renderGoalsScreen();showToast('Meta removida');
+}
+function addGoalManagerCustom(){
+  const n=document.getElementById('gmgr-cg-new-name').value.trim();
+  const v=parseFloat(document.getElementById('gmgr-cg-new-val').value)||0;
+  if(!n||!v){showToast('Preencha nome e valor');return;}
+  const arr=getCustomGoals();arr.push({name:n,value:v,spent:0});saveCustomGoals(arr);
+  renderGoalManager();renderGoalsScreen();showToast('Meta adicionada ✓');
+}
+
+// ── SCREENS ──
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  const tab=document.getElementById('tab-'+name);
+  if(tab)tab.classList.add('active');
+  if(name==='grafico'){renderDonut();activeChartTab='donut';document.querySelectorAll('.chart-tab').forEach((b,i)=>b.classList.toggle('active',i===0));}
+  if(name==='metas')renderGoalsScreen();
+  if(name==='historico')renderHistory();
+  if(name==='config'){updatePinToggle();applyTheme();renderCatManager();renderGoalManager();}
+}
+
+// ── MAIN RENDER ──
+function renderAll(){
+  const d=curData();
+  document.getElementById('month-label').textContent=MONTHS[curM]+' '+curY;
+  document.getElementById('income-input').value=d.income>0?d.income:'';
+  Object.keys(CAT_DEFS).forEach(renderList);
+  updateSummary();
+}
+
+// ── NAV ──
+document.getElementById('prev-btn').onclick=()=>{curM--;if(curM<0){curM=11;curY--;}renderAll();};
+document.getElementById('next-btn').onclick=()=>{curM++;if(curM>11){curM=0;curY++;}renderAll();};
+document.getElementById('income-input').oninput=e=>{
+  const d=curData();d.income=parseFloat(e.target.value)||0;saveData(curY,curM,d);updateSummary();
+};
+
+// ── INIT ──
+applyTheme();
+buildSections:{ buildSections(); }
+function buildSections(){
+  loadAllSubcats();
+  renderSections();
+  applyRecurrence();
+  renderAll();
+  initPin();
+}
+</script>
+</body>
+</html>
